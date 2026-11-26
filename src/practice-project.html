@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/node_modules/bootstrap/dist/css/bootstrap.css">
+    <link rel="stylesheet" href="/node_modules/bootstrap-icons/font/bootstrap-icons.css">
+
+    <title>Document</title>
+     <script>
+
+        let Allproducts = [];
+
+        function bodyload(){
+            fetch(`https://fakestoreapi.noksha.dev/api/products`)
+            .then(function(response){
+                return response.json()
+            })
+            .then(function(products){
+             Allproducts = products.data;
+            LoadProducts(Allproducts)
+            //  Allproducts.map(function(items){
+            //      let div = document.createElement("div");
+            //         div.className = "card w-25"
+            //         div.innerHTML = `
+            //         <div class="card-header">
+            //         <h3>${items.title}</h3>    
+            //         </div>
+            //         <div class="card-body">
+            //         <img src="${items.image}" width="200" height="200"/> 
+            //         <p class="text-center fw-bold fs-3">${items.price.toLocaleString(`en-in` , {style:"currency", currency:"INR"})}</p>   
+            //         </div>
+            //         <div class="card-footer">
+            //         <button  onclick="AddtoCart(${items._id})" class="btn btn-danger w-100">Add to Cart</button>    
+            //         </div>
+
+            //         `
+            //         document.querySelector("main").appendChild(div)
+            //  })
+            }) 
+        }
+        
+        let cartitems= [];
+
+
+
+
+
+        function AddtoCart(id){
+           let product = Allproducts.find(function(item){
+            return item._id == id
+           })
+
+           cartitems.push(product);
+           
+           document.getElementById("count").innerHTML = cartitems.length
+        }
+
+        function Cartitems(){
+            document.querySelector(".modal-body").innerHTML = "";
+            if(cartitems.length === 0){
+                document.getElementById("items").innerHTML = "There is no products added!!"
+            }else{
+                  document.getElementById("items").style.display = "none"
+                cartitems.map(function(product,index){
+            let div = document.createElement("div")
+            div.innerHTML = `
+            <dl>
+            <dt>Name</dt>
+            <dd class="d-flex justify-content-between">${product.title}    
+            </dd>
+            
+            <dt>Price</dt>
+            <dd>${product.price}</dd>
+
+            </dl>
+            `
+            document.querySelector(".modal-body").appendChild(div)
+            })
+            }
+        }
+        
+        function LoadProducts(products){
+            document.querySelector("main").innerHTML = "";
+            products.map(function(items){
+                 let div = document.createElement("div");
+                    div.className = "card w-25"
+                    div.innerHTML = `
+                    <div class="card-header">
+                    <h3>${items.title}</h3>    
+                    </div>
+                    <div class="card-body">
+                    <img src="${items.image}" width="200" height="200"/> 
+                    <p class="text-center fw-bold fs-3">${items.price.toLocaleString(`en-in` , {style:"currency", currency:"INR"})}</p>   
+                    </div>
+                    <div class="card-footer">
+                    <button  onclick="AddtoCart(${items._id})" class="btn btn-danger w-100">Add to Cart</button>    
+                    </div>
+
+                    `
+                    document.querySelector("main").appendChild(div)
+            })
+        }
+
+
+
+
+
+        function SearchProduct(){
+            document.querySelector("main").innerHTML = "";
+
+            let searchtxt = document.getElementById("txtsearch").value.toLowerCase();
+
+            let result = Allproducts.filter(function(product){
+
+                return product.title.toLowerCase().includes(searchtxt)
+
+            })
+            
+            LoadProducts(result);
+            // result.map(function(items){
+
+            //     let div = document.createElement("div");
+            //         div.className = "card w-25"
+            //         div.innerHTML = `
+            //         <div class="card-header">
+            //         <h3>${items.title}</h3>    
+            //         </div>
+            //         <div class="card-body">
+            //         <img src="${items.image}" width="200" height="200"/> 
+            //         <p class="text-center fw-bold fs-3">${items.price.toLocaleString(`en-in` , {style:"currency", currency:"INR"})}</p>   
+            //         </div>
+            //         <div class="card-footer">
+            //         <button  onclick="AddtoCart(${items._id})" class="btn btn-danger w-100">Add to Cart</button>    
+            //         </div>
+
+            //         `
+            //         document.querySelector("main").appendChild(div)
+            // })
+        }
+
+
+     </script>
+</head>
+<body onload="bodyload()">
+    <header class="d-flex justify-content-between mt-2 p-2">
+        <div>
+            <h3>Shop.in</h3>
+        </div>
+        <div>
+            <input onkeyup="SearchProduct()" class="form-control" type="text" placeholder="search for proaduct" id="txtsearch">
+
+        </div>
+        <div>
+            <button onclick="Cartitems()" data-bs-target="#details" data-bs-toggle="modal" class="bi bi-cart"><span id="count"></span></button>
+
+        </div>
+    </header>
+    <section>
+        <main class="d-flex flex-wrap">
+
+        </main>
+        <div class="modal" id="details">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                     <h3>products Details</h3>
+                     <div id="items"></div>
+                    </div>
+                    <div class="modal-body">
+        
+                    </div>
+                    <div class="modal-footer">
+                    <button class="btn btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                </div>
+
+            </div>
+            
+        </div>
+    </section>
+    
+    <script src="/node_modules/bootstrap/dist/js/bootstrap.bundle.js"></script>
+    <script src="/node_modules/jquery/dist/jquery.js"></script>
+
+</body>
+</html>
